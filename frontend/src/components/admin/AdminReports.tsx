@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
+  ChevronDown,
   Download,
   Search,
 } from 'lucide-react';
@@ -383,14 +384,34 @@ export const AdminReports: React.FC = () => {
         </div>
       </div>
 
-      {/* Section Tabs */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200">
+      {/* Section Tabs — compact dropdown on mobile, single-row underline tabs on desktop */}
+      <div className="md:hidden">
+        <label htmlFor="report-section-select" className="sr-only">
+          Seção do relatório
+        </label>
+        <div className="relative">
+          <select
+            id="report-section-select"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as ReportTab)}
+            className="w-full h-10 pl-3.5 pr-9 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 appearance-none shadow-2xs focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+          >
+            {tabItems.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="h-4 w-4 text-slate-500 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+        </div>
+      </div>
+      <div className="hidden md:flex items-center gap-1 border-b border-slate-200 overflow-x-auto">
         {tabItems.map(([id, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => setActiveTab(id)}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap -mb-px ${
+            className={`px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 -mb-px ${
               activeTab === id
                 ? 'border-blue-700 text-slate-900'
                 : 'border-transparent text-slate-500 hover:text-slate-800'

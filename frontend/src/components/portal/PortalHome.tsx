@@ -20,6 +20,7 @@ import { SystemIcon } from '../shared/SystemIcon';
 import { Modal } from '../shared/Modal';
 import { Employee } from '../../types/intranet';
 import { isAudienceVisibleToUser } from '../../utils/audience';
+import { parseUnitLocation } from '../../utils/holidays';
 
 export const PortalHome: React.FC = () => {
   const {
@@ -639,27 +640,45 @@ export const PortalHome: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Greeting header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-slate-500">
-            {new Date().toLocaleDateString('pt-BR', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-            {' · '}
-            {currentUser.unit}
-          </p>
-          <h1 className="font-display text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight mt-0.5">
-            {(() => {
-              const h = new Date().getHours();
-              if (h < 12) return 'Bom dia';
-              if (h < 18) return 'Boa tarde';
-              return 'Boa noite';
-            })()}
-            , {currentUser.name.split(' ')[0]}
-          </h1>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          {(() => {
+            const now = new Date();
+            const loc = parseUnitLocation(currentUser.unit);
+            const cityLabel = loc.city || currentUser.unit;
+            const cityFull = loc.city && loc.state ? `${loc.city}, ${loc.state}` : cityLabel;
+            const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+            const shortDate = cap(
+              now
+                .toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })
+                .replace(/\./g, '')
+            );
+            const fullDate = cap(
+              now.toLocaleDateString('pt-BR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
+            );
+            const greeting = now.getHours() < 12 ? 'Bom dia' : now.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
+            return (
+              <>
+                <h1 className="font-display text-xl sm:text-[26px] font-bold text-slate-900 tracking-tight leading-tight">
+                  {greeting}, {currentUser.name.split(' ')[0]}
+                </h1>
+                <p className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500/80 bg-gradient-to-r from-slate-200/60 via-slate-200/30 to-transparent pl-2 pr-4 py-0.5 rounded-md mt-1 max-w-full truncate">
+                  <span className="sm:hidden">{shortDate}</span>
+                  <span className="hidden sm:inline">{fullDate}</span>
+                  <span aria-hidden="true" className="text-slate-300">
+                    ·
+                  </span>
+                  <span className="sm:hidden truncate">{cityLabel}</span>
+                  <span className="hidden sm:inline truncate">{cityFull}</span>
+                </p>
+              </>
+            );
+          })()}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {carnavalCampaign && (

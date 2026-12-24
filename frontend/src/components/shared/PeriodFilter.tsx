@@ -409,8 +409,8 @@ const MonthGrid: React.FC<MonthGridProps> = ({
   })();
 
   return (
-    <div className="min-w-[268px] select-none">
-      <div className="flex items-center justify-center h-8 mb-2">
+    <div className="w-full md:w-auto md:min-w-[268px] select-none">
+      <div className="flex items-center justify-center h-8 mb-1.5 sm:mb-2">
         {onClickMonthTitle ? (
           <button
             type="button"
@@ -426,14 +426,14 @@ const MonthGrid: React.FC<MonthGridProps> = ({
         )}
       </div>
 
-      <div className="grid grid-cols-[34px_repeat(7,1fr)] items-center mb-1">
-        <span className="text-[10px] font-medium text-slate-400 text-center" title="Número da semana (clique para selecionar a semana)">
+      <div className="grid grid-cols-[28px_repeat(7,1fr)] sm:grid-cols-[34px_repeat(7,1fr)] items-center mb-1">
+        <span className="text-[9px] sm:text-[10px] font-medium text-slate-400 text-center" title="Número da semana (clique para selecionar a semana)">
           Sem
         </span>
         {WEEKDAYS_SHORT.map((wd, idx) => (
           <span
             key={wd}
-            className={`text-[11px] font-medium text-center py-1 ${idx >= 5 ? 'text-slate-400' : 'text-slate-500'}`}
+            className={`text-[10px] sm:text-[11px] font-medium text-center py-1 ${idx >= 5 ? 'text-slate-400' : 'text-slate-500'}`}
           >
             {wd}
           </span>
@@ -447,7 +447,7 @@ const MonthGrid: React.FC<MonthGridProps> = ({
           return (
             <div
               key={`${week.startIso}-${wIdx}`}
-              className={`grid grid-cols-[34px_repeat(7,1fr)] items-center rounded-lg transition-colors ${
+              className={`grid grid-cols-[28px_repeat(7,1fr)] sm:grid-cols-[34px_repeat(7,1fr)] items-center rounded-lg transition-colors ${
                 isWeekHovered ? 'bg-blue-50/80' : ''
               }`}
             >
@@ -457,7 +457,7 @@ const MonthGrid: React.FC<MonthGridProps> = ({
                 onMouseEnter={() => setHoveredWeek(wIdx)}
                 onMouseLeave={() => setHoveredWeek(null)}
                 title={`Selecionar semana ${week.weekNum} (${isoToBr(week.startIso)} – ${isoToBr(week.endIso)})`}
-                className={`h-8 text-[10px] font-mono tabular-nums font-medium rounded-md transition-colors flex items-center justify-center ${
+                className={`h-8 sm:h-8 text-[9px] sm:text-[10px] font-mono tabular-nums font-medium rounded-md transition-colors flex items-center justify-center ${
                   isExactWeekSelected
                     ? 'bg-blue-100 text-blue-800 font-semibold'
                     : isWeekHovered
@@ -497,7 +497,7 @@ const MonthGrid: React.FC<MonthGridProps> = ({
                       onMouseLeave={() => onHoverDate(null)}
                       aria-label={`${isoToBr(d.iso)}${isToday ? ' (Hoje)' : ''}`}
                       aria-pressed={isStart || isEnd || inRange}
-                      className={`relative z-10 w-8 h-8 flex items-center justify-center text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
+                      className={`relative z-10 w-full max-w-9 h-8 sm:w-8 sm:h-8 flex items-center justify-center text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
                         isStart || isEnd
                           ? 'bg-blue-700 text-white font-semibold rounded-lg shadow-xs'
                           : inRange
@@ -601,8 +601,11 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
       setStartInput(isoToBr(value.startDate));
       setEndInput(isoToBr(value.endDate));
       const endD = parseIsoDate(value.endDate);
-      // Show previous month + end month so both edges feel contextual
-      const anchor = new Date(endD.getFullYear(), endD.getMonth() - 1, 1);
+      const isMobileNow = window.innerWidth < 768;
+      // Mobile shows 1 month -> open directly on end month; desktop shows 2 months
+      const anchor = isMobileNow
+        ? new Date(endD.getFullYear(), endD.getMonth(), 1)
+        : new Date(endD.getFullYear(), endD.getMonth() - 1, 1);
       setViewYear(anchor.getFullYear());
       setViewMonth(anchor.getMonth());
     } else {
@@ -612,7 +615,10 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
       setDraftLabel(undefined);
       setStartInput('');
       setEndInput('');
-      const anchor = new Date(refDate.getFullYear(), refDate.getMonth() - 1, 1);
+      const isMobileNow = window.innerWidth < 768;
+      const anchor = isMobileNow
+        ? new Date(refDate.getFullYear(), refDate.getMonth(), 1)
+        : new Date(refDate.getFullYear(), refDate.getMonth() - 1, 1);
       setViewYear(anchor.getFullYear());
       setViewMonth(anchor.getMonth());
     }
@@ -829,7 +835,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
   const yearsWindowStart = Math.floor(viewYear / 12) * 12;
 
   return (
-    <div className="relative inline-flex items-center">
+    <div className="relative inline-flex items-center max-w-full min-w-0">
       <button
         ref={triggerRef}
         type="button"
@@ -837,7 +843,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Selecionar período no calendário"
-        className={`h-9 pl-3 pr-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 ${
+        className={`h-9 max-w-full pl-3 pr-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 ${
           open
             ? 'bg-white border-blue-600 ring-2 ring-blue-100 text-slate-900'
             : value
@@ -848,7 +854,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
         <CalendarDays
           className={`h-3.5 w-3.5 shrink-0 ${value || open ? 'text-blue-700' : 'text-slate-400'}`}
         />
-        <span className="font-semibold text-slate-900">{display.title}</span>
+        <span className="font-semibold text-slate-900 truncate">{display.title}</span>
         {display.subtitle && (
           <>
             <span aria-hidden="true" className="hidden sm:inline text-slate-300">
@@ -894,7 +900,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
               <div
                 aria-hidden="true"
                 onClick={() => setOpen(false)}
-                className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-[1px]"
+                className="fixed inset-0 z-[70] bg-slate-950/35 backdrop-blur-[1px]"
               />
             )}
             <div
@@ -908,25 +914,29 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
               }
               className={`${
                 coords.isMobile
-                  ? 'fixed inset-x-3 top-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto z-50'
-                  : 'fixed z-50'
-              } bg-white border border-slate-200 rounded-xl shadow-[0_20px_50px_-14px_rgba(15,23,42,0.24)] overflow-hidden animate-popover-in flex flex-col md:flex-row max-w-[820px] w-full md:w-auto`}
+                  ? 'fixed inset-x-0 bottom-0 max-h-[86dvh] rounded-t-2xl border-t border-x z-[71] flex flex-col'
+                  : 'fixed z-[71] rounded-xl border flex flex-row max-w-[820px] w-auto animate-popover-in'
+              } bg-white border-slate-200 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.28)] overflow-hidden`}
             >
-              {/* Left Presets Sidebar */}
-              <div className="md:w-48 bg-slate-50/90 border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col shrink-0">
-                <div className="flex items-center justify-between md:hidden mb-2 px-1">
-                  <span className="text-xs font-semibold text-slate-900">Selecionar período</span>
+              {/* Mobile Pinned Handle + Header */}
+              <div className="md:hidden shrink-0 px-4 pt-2 pb-2 border-b border-slate-100 bg-white">
+                <div className="w-9 h-1 rounded-full bg-slate-200 mx-auto mb-2" aria-hidden="true" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-900">Selecionar período</span>
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label="Fechar calendário"
-                    className="p-1 rounded-md text-slate-500 hover:bg-slate-200/70"
+                    className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
+              </div>
 
-                <div className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+              {/* Presets Sidebar (desktop) / Compact horizontal chips (mobile) */}
+              <div className="md:w-48 bg-slate-50/90 border-b md:border-b-0 md:border-r border-slate-200 px-3 py-2.5 md:p-3 flex flex-col shrink-0">
+                <div className="flex md:flex-col gap-1.5 md:gap-0 overflow-x-auto md:overflow-visible -mx-1 px-1 pb-0.5 md:mx-0 md:px-0 md:pb-0">
                   {allowAll && (
                     <button
                       type="button"
@@ -934,20 +944,20 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                         onChange(null);
                         setOpen(false);
                       }}
-                      className={`text-left px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                      className={`text-left px-2.5 py-1.5 rounded-lg text-[11px] md:text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                         !value
                           ? 'bg-blue-700 text-white shadow-2xs'
-                          : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-950'
+                          : 'bg-white md:bg-transparent border border-slate-200 md:border-0 text-slate-700 hover:bg-slate-200/70 hover:text-slate-950'
                       }`}
                     >
-                      Todos os períodos
+                      Todos
                     </button>
                   )}
 
                   {PRESET_GROUPS.map((group) => (
                     <div
                       key={group.heading}
-                      className="flex md:flex-col gap-1 md:gap-0.5 md:mt-3 md:pt-2.5 md:border-t md:border-slate-200/80 first:md:mt-0 first:md:pt-0 first:md:border-t-0"
+                      className="flex md:flex-col gap-1.5 md:gap-0.5 shrink-0 md:mt-3 md:pt-2.5 md:border-t md:border-slate-200/80 first:md:mt-0 first:md:pt-0 first:md:border-t-0"
                     >
                       <span className="hidden md:block px-2.5 mb-1 text-[10px] font-semibold text-slate-400">
                         {group.heading}
@@ -959,10 +969,10 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                             key={item.id}
                             type="button"
                             onClick={() => handleApplyPreset(item.id)}
-                            className={`text-left px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                            className={`text-left px-2.5 py-1.5 rounded-lg text-[11px] md:text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                               active
                                 ? 'bg-blue-700 text-white shadow-2xs'
-                                : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-950'
+                                : 'bg-white md:bg-transparent border border-slate-200 md:border-0 text-slate-700 hover:bg-slate-200/70 hover:text-slate-950'
                             }`}
                           >
                             {item.label}
@@ -975,10 +985,10 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
               </div>
 
               {/* Right Calendar Workspace */}
-              <div className="flex flex-col flex-1 min-w-0">
+              <div className="flex flex-col flex-1 min-w-0 min-h-0">
                 {/* Calendar Header Controls */}
-                <div className="px-4 pt-3.5 pb-2 border-b border-slate-100 flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
+                <div className="px-3 sm:px-4 pt-2.5 pb-2 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+                  <div className="inline-flex items-center gap-0.5 p-0.5 bg-slate-100 rounded-lg">
                     {(
                       [
                         ['days', 'Dias'],
@@ -1017,7 +1027,9 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const anchor = new Date(refDate.getFullYear(), refDate.getMonth() - 1, 1);
+                        const anchor = coords.isMobile
+                          ? new Date(refDate.getFullYear(), refDate.getMonth(), 1)
+                          : new Date(refDate.getFullYear(), refDate.getMonth() - 1, 1);
                         setViewYear(anchor.getFullYear());
                         setViewMonth(anchor.getMonth());
                         setViewMode('days');
@@ -1041,8 +1053,8 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                   </div>
                 </div>
 
-                {/* Main Calendar Area */}
-                <div className="p-4">
+                {/* Main Scrollable Calendar Area */}
+                <div className="p-3 sm:p-4 overflow-y-auto flex-1 min-h-0">
                   {viewMode === 'days' && (
                     <div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1077,7 +1089,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                           />
                         </div>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-3 text-center">
+                      <p className="hidden sm:block text-[11px] text-slate-400 mt-3 text-center">
                         Clique em duas datas para definir o intervalo ou em uma semana (ex.: <span className="font-mono text-slate-500">S52</span>) para selecionar Seg–Dom.
                       </p>
                     </div>
@@ -1085,7 +1097,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
 
                   {viewMode === 'months' && (
                     <div className="md:min-w-[560px]">
-                      <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center justify-between gap-2 mb-3">
                         <button
                           type="button"
                           onClick={() => setViewMode('years')}
@@ -1102,9 +1114,9 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                             setDraftLabel(`Ano de ${viewYear}`);
                             setIsPickingEnd(false);
                           }}
-                          className="text-xs font-semibold text-blue-700 hover:text-blue-800 px-2.5 py-1 rounded-md hover:bg-blue-50 transition-colors"
+                          className="text-xs font-semibold text-blue-700 hover:text-blue-800 px-2.5 py-1 rounded-md hover:bg-blue-50 transition-colors whitespace-nowrap"
                         >
-                          Selecionar ano inteiro ({viewYear})
+                          Ano inteiro ({viewYear})
                         </button>
                       </div>
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -1119,7 +1131,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                               key={mName}
                               type="button"
                               onClick={() => handleSelectMonthTile(viewYear, idx)}
-                              className={`h-12 rounded-lg border text-xs font-semibold transition-colors capitalize ${
+                              className={`h-11 sm:h-12 rounded-lg border text-xs font-semibold transition-colors capitalize ${
                                 active
                                   ? 'bg-blue-700 text-white border-blue-700 shadow-2xs'
                                   : isCurrentMonth
@@ -1137,11 +1149,11 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
 
                   {viewMode === 'years' && (
                     <div className="md:min-w-[560px]">
-                      <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center justify-between gap-2 mb-3">
                         <span className="text-sm font-bold text-slate-900 tabular-nums px-2">
                           {yearsWindowStart} – {yearsWindowStart + 11}
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="hidden sm:inline text-[11px] text-slate-400">
                           Clique em um ano para selecionar ou escolher o mês
                         </span>
                       </div>
@@ -1154,7 +1166,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                               key={yr}
                               type="button"
                               onClick={() => handleSelectYearTile(yr)}
-                              className={`h-12 rounded-lg border text-xs font-semibold tabular-nums transition-colors ${
+                              className={`h-11 sm:h-12 rounded-lg border text-xs font-semibold tabular-nums transition-colors ${
                                 active
                                   ? 'bg-blue-700 text-white border-blue-700 shadow-2xs'
                                   : isCurrYr
@@ -1171,47 +1183,48 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                   )}
                 </div>
 
-                {/* Footer: Manual inputs + Duration + Actions */}
-                <div className="px-4 py-3 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <label className="text-[11px] font-medium text-slate-500">De</label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="DD/MM/AAAA"
-                        value={startInput}
-                        onChange={(e) => handleManualInput('start', e.target.value)}
-                        className="w-[104px] h-8 px-2.5 rounded-md border border-slate-200 bg-white text-xs font-mono tabular-nums text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                      />
-                    </div>
-                    <span className="text-slate-300 text-xs">–</span>
-                    <div className="flex items-center gap-1.5">
-                      <label className="text-[11px] font-medium text-slate-500">Até</label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="DD/MM/AAAA"
-                        value={endInput}
-                        onChange={(e) => handleManualInput('end', e.target.value)}
-                        className="w-[104px] h-8 px-2.5 rounded-md border border-slate-200 bg-white text-xs font-mono tabular-nums text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                      />
+                {/* Pinned Footer: Manual inputs + Duration + Actions */}
+                <div className="px-3 sm:px-4 py-3 border-t border-slate-200 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+                  <div className="space-y-1.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <label className="text-[11px] font-medium text-slate-500 shrink-0">De</label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="DD/MM/AAAA"
+                          value={startInput}
+                          onChange={(e) => handleManualInput('start', e.target.value)}
+                          className="w-full sm:w-[104px] h-8 px-2 rounded-md border border-slate-200 bg-white text-xs font-mono tabular-nums text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 min-w-0"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <label className="text-[11px] font-medium text-slate-500 shrink-0">Até</label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="DD/MM/AAAA"
+                          value={endInput}
+                          onChange={(e) => handleManualInput('end', e.target.value)}
+                          className="w-full sm:w-[104px] h-8 px-2 rounded-md border border-slate-200 bg-white text-xs font-mono tabular-nums text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 min-w-0"
+                        />
+                      </div>
                     </div>
                     {inputError ? (
-                      <span className="text-[11px] font-medium text-rose-600">{inputError}</span>
+                      <p className="text-[11px] font-medium text-rose-600">{inputError}</p>
                     ) : draftStart ? (
-                      <span className="text-[11px] text-slate-500 tabular-nums">
+                      <p className="text-[11px] text-slate-500 tabular-nums">
                         {draftDurationDays} {draftDurationDays === 1 ? 'dia' : 'dias'}
                         {draftDurationDays >= 7 ? ` · ${draftWeeks} sem.` : ''}
-                      </span>
+                      </p>
                     ) : null}
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 shrink-0">
+                  <div className="grid grid-cols-2 sm:flex items-center justify-end gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
-                      className="h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+                      className="h-9 sm:h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
                     >
                       Cancelar
                     </button>
@@ -1219,7 +1232,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({
                       type="button"
                       onClick={handleApplyDraft}
                       disabled={!allowAll && !draftStart}
-                      className="h-8 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                      className="h-9 sm:h-8 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold transition-colors whitespace-nowrap"
                     >
                       Aplicar período
                     </button>
