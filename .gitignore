@@ -1,0 +1,32 @@
+# Node
+node_modules/
+build/
+dist/
+coverage/
+*.log
+
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+*.pyc
+
+# Env / secrets
+.env
+.env.local
+.env*
+!.env.example
+backend/.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Dev sqlite fallback
+backend/dev.db
+
+# uploads de usuarios (imagens/pdfs)
+backend/uploads/

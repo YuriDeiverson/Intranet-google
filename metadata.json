@@ -1,0 +1,6 @@
+{
+  "name": "Grupo JRCA — Intranet Corporativa",
+  "description": "Protótipo de alta fidelidade da Intranet Corporativa do Grupo JRCA, unindo portal de comunicação, rede social interna, área do gestor e CMS administrativo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
